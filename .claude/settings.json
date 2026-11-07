@@ -30,8 +30,7 @@
       "WebSearch",
       "WebFetch(domain:github.com)"
     ],
-    "deny": [],
-    "defaultMode": "acceptEdits"
+    "deny": []
   },
   "sandbox": {
     "enabled": true,
