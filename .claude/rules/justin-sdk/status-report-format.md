@@ -9,10 +9,12 @@ Rewritten 2026-10-11 for status report v4. Why it has this shape, in Justin's wo
 
 ## The report has two parts
 
-1. **Part 1 is generated.** Before you yield, run `bun run justin-sdk thread status` again: the same command that decided the branch at the start of the turn (below), not a second decision. Paste the block it prints, from the 🛑 line through the line of ♒ that ends it, verbatim at the top of your final message. Read its whole output, because a filter such as `sed`, `head` or `tail` hides the questions. Never type or edit any of it: the tool builds it from beads, git, the message log and the transcript. Keep its empty lines exactly as printed; it puts two between list items on purpose (see the writing rules below).
-   - In the block, 🆕 marks a request or question new since your last report and 🔄 one that changed. An unchanged P2 to P4 question takes one line, and a line after the questions names those. That is the tool's doing: paste it as printed.
+1. **Part 1 is generated.** Before you yield, `bun run justin-sdk thread status` prints it: the same command that decided the branch at the start of the turn (below), not a second decision. Send the report (below) says how to run it at the end of the turn. Your final message is the block it prints, from the 🛑 line through the line of ♒ that ends it, pasted verbatim. Read its whole output, because a filter such as `sed`, `head` or `tail` hides the questions. Never type or edit any of it: the tool builds it from beads, git, the message log and the transcript. Keep its empty lines exactly as printed; it puts two between list items on purpose (see the writing rules below).
+   - The block you paste (Send the report, below) lists only the requests and questions that are new (🆕) or changed (🔄) since the last report Justin saw, the first report of a session included: for a session that continues another, since the last one he saw from its handoff chain. One line per section counts the rest. A session that continues no other has no earlier report, so its first report shows all of its own requests and questions. That is the tool's doing: paste it as printed.
+   - When the tool cannot tell which report he saw last, it says so in one line and marks nothing. With the report file, it prints every P0 and P1 question and every question Claude's message names in full, and every other P2 to P4 question on one line; without the report file, every question in full.
+   - The full report still goes to him as the file on every work turn.
    - When Justin asks for the full report, run `bun run justin-sdk thread status --full` and paste its block the same way. It prints every question in full.
-2. **Part 2 is your own message**, below that line. When the prime directive requires its `Prime directive check:` paragraph in this reply, that paragraph comes first in Part 2, above the headings (prime-directive.md). Write it under the Know-your-reader rule: bullets, short, for a reader who does not remember this session. Use these headings, in this order. Deviations appears on every work turn; the others appear only when they have content.
+2. **Part 2 is your own message.** You write it to a file, and the tool puts it inside the block, under "From Claude" (Send the report, below). When the prime directive requires its `Prime directive check:` paragraph in this reply, that paragraph comes first in Part 2, above the headings (prime-directive.md). Write it under the Know-your-reader rule: bullets, short, for a reader who does not remember this session. Use these headings, in this order. Deviations appears on every work turn; the others appear only when they have content.
    - **Answers** — restate each question he asked, then answer it.
    - **Things you should know** — what he needs in order to decide or act, and nothing more.
    - **Deviations** — anything that departs from what he asked for or from the spec. "none" is a claim that you checked.
@@ -20,9 +22,31 @@ Rewritten 2026-10-11 for status report v4. Why it has this shape, in Justin's wo
 
 No JSON, no form, no progress percent. Do not repeat what Part 1 already shows: the requests, the questions, the repo facts.
 
-**One exception: a turn that ends in a handoff.** When a handoff prints its short summary, headed `🤝 **Handed off**`, that summary is your final message in place of both parts. The handoff rule, where this repo has one, says what goes with it. Justin, 2026-11-09: "a much more abbreviated status report", with the full report one command away.
+**One exception: a turn that ends in a handoff.** When a handoff prints its short summary, headed `🤝 **Handed off**` or `🤝 **Handed off, no new tab**`, or `⛔ **Handoff refused: no new session started**` or `⏳ **Handoff deferred: no new session started**` when no new session started, that summary is your final message in place of both parts. The handoff rule, where this repo has one, says what goes with it. Justin, 2026-11-09: "a much more abbreviated status report", with the full report one command away.
 
 **Decide the branch once, at the start of a work turn.** Run `bun run justin-sdk thread status`. Where that says `Script not found`, the repo is not enrolled in justin-sdk: run `justin-sdk-latest thread status`. If its first line is `SESSION BEADS: ENABLED`, follow the checklist below. If it prints anything else (`SESSION BEADS: DISABLED`, a help screen, an unknown-command or not-found error), this repo is legacy: skip the checklist, put your asks in the report, and use the Legacy section at the end of this file. If it fails in any other way (for example, it finds no session bead for this session), use the Legacy section too, and quote its error in your report.
+
+## Send the report
+
+Justin gets the full report as a file at the end of every work turn, as he does from mayor sessions. In his words (2026-11-30), about that protocol: "I want my other sessions to do that." Do this on the `SESSION BEADS: ENABLED` branch, after checklist step 4. It does not apply to a turn where you only answered a question, to a turn that ends in a handoff, or to a legacy repo.
+
+1. Write Part 2 to a file in your scratchpad, as markdown. Name every question by its id, such as `Q131`. The tool shows each question you name in full in the report, from any session or repo, so never copy a question's text into the file.
+
+2. Run:
+
+   ```
+   bun run justin-sdk thread status --changes --message <that file> --report-file <scratchpad>/report-<YYYY-MM-DD-HHMM>.md
+   ```
+
+   Type the date and time into the path yourself, never `$(date)`, and run it bare, with nothing before it such as `cd … &&`.
+
+3. Your final message is the block it prints, from the 🛑 line through the ♒ line, pasted unchanged. Your file's text is inside it, under "From Claude". The lines after ♒ ("What to mark", "If you stop now") are for you: act on them, never send them. If acting on them changes anything, run the same command again and paste its block.
+
+4. Send the report file with SendUserFile. It is the full report: every request and question in full, with the new and changed ones marked. If SendUserFile is not in your tools, load it with ToolSearch. If it cannot be loaded, add one line after the block that gives the file's absolute path.
+
+When the command exits non-zero, its output says why: exit 2 means your file was refused (it is empty, or holds a line made only of 🛑, of ♒ or of 🕉), and exit 1 that no session bead was found or the report file was not written. Fix what it names and run it again. If you cannot, paste what it printed and say so. Never build the report or the file by hand.
+
+Mayor sessions follow the mayor skill's form of these steps.
 
 ## Every turn: the whole checklist
 
@@ -36,7 +60,7 @@ No JSON, no form, no progress percent. Do not repeat what Part 1 already shows: 
 
    A request stays open because its work does not exist yet, never because your question to him is unanswered: anything below P0 is optional by design and may never be answered. (2026-10-12: the first real v4 session yielded three times with answered requests still open, because its questions were filed as their child beads and br refused to close them. 2026-10-17: two sessions closed a "think through" and a "propose" request once they had answered, so his inbox read "all done" while the change he wanted was unbuilt.)
 
-4. **Before you yield on a work turn.** Run `bun run justin-sdk thread status` and act on what it prints:
+4. **Before you yield on a work turn.** Run `bun run justin-sdk thread status` and act on what it prints, then send the report (Send the report, above):
    - **What to mark** lists only what the tool cannot work out itself, each with the command that fixes it. Run that command, or skip an item that does not apply.
    - **Keep the overarching request current.** It is the one request whose title says the whole of the work in this session and the sessions it continues, done and open; its title is the session title, which names his inbox entry and the cmux workspace. File it with `bun run justin-sdk thread request --overarching "<title>"`, or mark one already filed with `--overarching --bead <id>`. When What to mark asks whether it still fits, confirm it with `--overarching --bead <id>`, retitle it with `bun run justin-sdk thread title "<title>"` when the work has grown, or file a new one with `--overarching` when the work has changed direction. A successor shares its predecessor's: never file a copy.
    - **If you stop now the inbox will say:** is the status Justin will see. "Open work, no blocker" tells him to resume this session and say continue. Before you stop on it, settle each open request: close it if its work is done; keep working if you can, acting on the default of any P1 to P3 question he has not answered; or, if it cannot move without his answer, file that question as a P0. A turn where he asked you a question is no exception: put the answer in your final message and keep working on the default until something blocks. In his words (2026-10-24): "You shouldn't yield back to me if there are not blockers." Handing off to a new session is not a way to stop.
@@ -54,13 +78,18 @@ Subagents (players, explorers, any agent dispatched by another session) never ru
 ## Asking
 
 ```
-bun run justin-sdk thread ask "<one-line question>" --priority <0-4> [--header "<≤12 chars>"] [--context "<text>"]… [--option "Label: why"]… [--recommend <a|b|…>] [--default "<what you do if he never answers>"] [--to <request or bead id>] [--approve | --do]
+bun run justin-sdk thread ask "<one-line question>" --priority <0-4> [--header "<≤12 chars>"] [--context "<text>"]… [--option "Label: why"]… [--recommend <a|b|…>] [--default "<what you do if he never answers>"] [--timeout <N>h|<N>d] [--to <request or bead id>] [--approve | --do]
 ```
 
 - **Before you ask him to start, build or decide work on a bead, run `bun run justin-sdk thread holders <bead id>`** (sandbox off when the bead is in another repo). It names every session that already holds the bead and how far each got. If another session holds it, tell him that instead of asking. Run it again before you restate an older question: on 2026-11-08 a question asked him to start a session for a fix that had been merged five days earlier.
 - Give two or more options, or none. Name the one you recommend with `--recommend`.
 - `--approve` makes it a yes/no. `--do` marks something he has to do himself, such as testing on a device.
+- Add `--risky-default` when the default deletes, publishes, spends, touches a real account, or cannot be undone cheaply: no tool then restarts the session on that default. A P0 refuses it, since a P0 has no default.
+- Add `--default-waits` when the default builds, changes or runs nothing until he answers ("nothing moves until you answer", "it stays off until you turn it on", "I do not run it"). Such a default is never used, so the question stays in his inbox until he answers. A P0, a P4 and `--do` refuse it.
 - A P0 takes no `--default`. P1–P3 require one. A P4 needs none.
+- A P2 or P3 question with a default gets a 24-hour timer, or the one you set with `--timeout <N>h` or `--timeout <N>d` (1 hour to 90 days). When it runs out unanswered, a restart of the session may act on the default; set it longer when he needs more time to weigh in. A P1 has no timer: its session is not restarted until he answers. `--do` and `--risky-default` questions get no timer either, and a P0, P1, P4, `--do` or `--risky-default` question refuses `--timeout`.
+- Run `bun run justin-sdk thread default-used <id>` only when What to mark names the question, because its timer has run out unanswered, and you go ahead on a default that builds or changes something. It closes the question as "no answer, default used", so it leaves his inbox, and `thread defaults-used` lists it later. A default that waits for his answer is never used: leave that question open, so it stays in his inbox. Before the timer runs out, leave the question open.
+- He may answer such a question afterwards: `thread answers` then shows his answer and the default that was used. If they differ, file a request to change what the default built, and say so in your report.
 - An incomplete ask is refused with exit 2 and a one-line reason. Fix it and run it again.
 - Put every command, path and flag in backticks. Give each step its own `--context`, starting `Step N:`, never `N.`: several numbered steps in one context run together when he reads them.
 

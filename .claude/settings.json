@@ -108,8 +108,17 @@
             "command": "bun run --cwd \"${CLAUDE_PROJECT_DIR:-.}\" justin-sdk hook PreToolUse",
             "type": "command"
           }
-        ],
-        "matcher": "Bash"
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "command": "bun run --cwd \"${CLAUDE_PROJECT_DIR:-.}\" justin-sdk hook PostToolBatch",
+            "type": "command"
+          }
+        ]
       }
     ]
   },

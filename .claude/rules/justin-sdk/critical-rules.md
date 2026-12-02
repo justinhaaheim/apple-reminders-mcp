@@ -1,4 +1,4 @@
-<!-- justin-sdk rules · prompts 07227f29b26e (2026-11-21) · modules 5dfdf6b3ee88 · content 844366ee1244 · GENERATED — run: bun run justin-sdk rules-update -->
+<!-- justin-sdk rules · prompts de89115471e9 (2026-12-01) · modules 5dfdf6b3ee88 · content 844366ee1244 · GENERATED — run: bun run justin-sdk rules-update -->
 
 # Critical Rules
 
